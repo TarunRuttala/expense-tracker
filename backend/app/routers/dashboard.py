@@ -3,6 +3,7 @@ from datetime import date
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import text
+from app.core.auth import get_current_user
 
 from app.db.dependencies import get_db
 
@@ -15,7 +16,8 @@ router = APIRouter(
 def dashboard_summary(
     start_date: date,
     end_date: date,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
 ):
     if start_date > end_date:
         raise HTTPException(
@@ -32,7 +34,7 @@ def dashboard_summary(
             )
         """),
         {
-            "user_id": 1,
+            "user_id": current_user["id"],
             "start_date": start_date,
             "end_date": end_date
         }

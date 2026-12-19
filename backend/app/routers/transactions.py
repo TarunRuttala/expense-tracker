@@ -2,14 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.schemas.transaction import TransactionCreate
-
+from app.core.auth import get_current_user
 from app.db.dependencies import get_db
 
 router = APIRouter(prefix="/api/v1/transactions",tags=["Transactions"])
 
 @router.get("/")
-def get_transactions(db: Session=Depends(get_db)):
-    result = db.execute(text("SELECT * FROM get_transactions(:user_id)"),{"user_id":1})
+def get_transactions(db: Session=Depends(get_db), current_user: dict = Depends(get_current_user)):
+    result = db.execute(text("SELECT * FROM get_transactions(:user_id)"),{"user_id": current_user["id"]})
 
     transactions = result.mappings().all()
     return transactions
@@ -17,7 +17,8 @@ def get_transactions(db: Session=Depends(get_db)):
 @router.get("/{transaction_id}")
 def get_transaction_by_id(
     transaction_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
 ):
     result = db.execute(
         text("""
@@ -27,7 +28,7 @@ def get_transaction_by_id(
             )
         """),
         {
-            "user_id": 1,
+            "user_id": current_user["id"],
             "transaction_id": transaction_id
         }
     )
@@ -45,7 +46,8 @@ def get_transaction_by_id(
 @router.post("/", status_code=201)
 def create_transaction(
     transaction: TransactionCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
 ):
     result = db.execute(
         text("""
@@ -59,7 +61,7 @@ def create_transaction(
             )
         """),
         {
-            "user_id": 1,
+            "user_id": current_user["id"],
             "category_id": transaction.category_id,
             "amount": transaction.amount,
             "type": transaction.type,
@@ -77,7 +79,8 @@ def create_transaction(
 def update_transaction(
     transaction_id: int,
     transaction: TransactionCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
 ):
     result = db.execute(
         text("""
@@ -92,7 +95,7 @@ def update_transaction(
             )
         """),
         {
-            "user_id": 1,
+            "user_id": current_user["id"],
             "transaction_id": transaction_id,
             "category_id": transaction.category_id,
             "amount": transaction.amount,
@@ -117,7 +120,8 @@ def update_transaction(
 @router.delete("/{transaction_id}")
 def delete_transaction(
     transaction_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
 ):
     result = db.execute(
         text("""
@@ -127,7 +131,7 @@ def delete_transaction(
             )
         """),
         {
-            "user_id": 1,
+            "user_id": current_user["id"],
             "transaction_id": transaction_id
         }
     )

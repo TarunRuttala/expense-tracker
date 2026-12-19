@@ -5,11 +5,14 @@ from app.db.dependencies import get_db
 from app.routers.transactions import router as transactions_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers.categories import router as categories_router
+from app.routers.auth import router as auth_router
+
 
 app = FastAPI()
 app.include_router(transactions_router)
 app.include_router(dashboard_router)
 app.include_router(categories_router)
+app.include_router(auth_router)
 
 @app.get("/")
 def first_api():
